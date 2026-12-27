@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PitchIQ Pro | Global 1,000-Player Football Scouting & Analytics Database</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Rajdhani -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        sport: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        pitch: {
+                            950: '#060911',
+                            900: '#090d16',
+                            800: '#111827',
+                            700: '#1a2336',
+                            600: '#26334d',
+                        },
+                        neon: {
+                            green: '#10b981',
+                            blue: '#06b6d4',
+                            gold: '#f59e0b',
+                            purple: '#a855f7',
+                            rose: '#f43f5e'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0e17; }
+        ::-webkit-scrollbar-thumb { background: #26334d; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .player-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(145deg, #131b2e 0%, #0d1322 100%);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .player-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(16, 185, 129, 0.5);
+            box-shadow: 0 12px 30px -8px rgba(16, 185, 129, 0.2);
+        }
+
+        .stat-bar-fill { transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+
+        .bg-pitch-pattern {
+            background-color: #0a0e17;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.07) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.07) 0%, transparent 40%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+        
+        input[type="range"] { accent-color: #10b981; }
+    </style>
+</head>
+<body class="bg-pitch-pattern text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-neon-green selection:text-pitch-950">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between h-auto py-3 md:h-16 gap-3">
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('directory')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-green to-emerald-600 flex items-center justify-center shadow-lg shadow-neon-green/20">
+                        <svg class="w-6 h-6 text-pitch-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polygon points="12 7 16.5 10.5 14.8 16 9.2 16 7.5 10.5 12 7"/>
+                            <line x1="12" y1="2" x2="12" y2="7"/>
+                            <line x1="21.5" y1="9" x2="16.5" y2="10.5"/>
+                            <line x1="18" y1="20" x2="14.8" y2="16"/>
+                            <line x1="6" y1="20" x2="9.2" y2="16"/>
+                            <line x1="2.5" y1="9" x2="7.5" y2="10.5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="font-sport font-extrabold text-2xl tracking-wider text-white">PITCH<span class="text-neon-green">IQ</span></span>
+                            <span class="text-[10px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-neon-green/15 text-neon-green border border-neon-green/30">PRO 1000</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 hidden sm:block">Global 1,000-Player Scouting, Real Photos & Telemetry Database</p>
+                    </div>
+                </div>
+
+                <nav class="flex flex-wrap items-center gap-1 sm:gap-1.5 bg-pitch-950/80 p-1 rounded-xl border border-slate-800">
+                    <button id="tab-directory" onclick="switchTab('directory')" class="nav-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-neon-green text-pitch-950 shadow-sm flex items-center space-x-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span>1,000 Players</span>
+                    </button>
+                    <button id="tab-compare" onclick="switchTab('compare')" class="nav-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-pitch-800 flex items-center space-x-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                        <span>Compare</span>
+                    </button>
+                    <button id="tab-shortlist" onclick="switchTab('shortlist')" class="nav-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-pitch-800 flex items-center space-x-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <span>Shortlist (<span id="shortlist-count">0</span>)</span>
+                    </button>
+                    <button id="tab-add" onclick="switchTab('add')" class="nav-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-pitch-800 flex items-center space-x-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                        <span>Add / Data</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Workspace -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- VIEW 1: PLAYER DIRECTORY -->
+        <section id="view-directory" class="space-y-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="glass-panel rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Verified Roster</p>
+                        <p id="kpi-total-players" class="font-sport text-3xl font-bold text-white mt-0.5">1,000</p>
+                        <p id="kpi-breakdown" class="text-[11px] text-neon-green mt-0.5">200 Stars • 150 Legends • 650 Gems</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-neon-green/10 border border-neon-green/20 flex items-center justify-center text-neon-green">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    </div>
+                </div>
+                <div class="glass-panel rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Fastest Sprint</p>
+                        <p id="kpi-fastest-speed" class="font-sport text-3xl font-bold text-neon-blue mt-0.5">37.9 km/h</p>
+                        <p id="kpi-fastest-name" class="text-[11px] text-slate-300 mt-0.5 truncate max-w-[140px]">Kylian Mbappé</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-neon-blue/10 border border-neon-blue/20 flex items-center justify-center text-neon-blue">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </div>
+                </div>
+                <div class="glass-panel rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">All-Time Legends</p>
+                        <p id="kpi-legends-count" class="font-sport text-3xl font-bold text-neon-gold mt-0.5">150</p>
+                        <p class="text-[11px] text-slate-300 mt-0.5 truncate max-w-[140px]">Pelé, Maradona, R9, Cruyff...</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-neon-gold/10 border border-neon-gold/20 flex items-center justify-center text-neon-gold">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                </div>
+                <div class="glass-panel rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Rising & Underrated</p>
+                        <p id="kpi-rising-count" class="font-sport text-3xl font-bold text-neon-blue mt-0.5">650</p>
+                        <p class="text-[11px] text-slate-300 mt-0.5 truncate max-w-[140px]">Hidden Gems & Lower Leagues</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-neon-blue/10 border border-neon-blue/20 flex items-center justify-center text-neon-blue">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-center gap-2 pb-3 border-b border-slate-800/80" id="category-filters">
+                    <button data-cat="ALL" class="cat-pill active px-3.5 py-1.5 rounded-xl text-xs font-extrabold tracking-wide bg-neon-green text-pitch-950 transition">ALL PLAYERS</button>
+                    <button data-cat="Current Star" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-bold tracking-wide bg-pitch-800 text-slate-200 hover:bg-pitch-700 border border-slate-700/70 transition">⚡ CURRENT STARS</button>
+                    <button data-cat="Legend" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-bold tracking-wide bg-pitch-800 text-amber-300 hover:bg-pitch-700 border border-amber-500/30 transition">👑 ALL-TIME LEGENDS</button>
+                    <button data-cat="Rising / Underrated" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-bold tracking-wide bg-pitch-800 text-cyan-300 hover:bg-pitch-700 border border-cyan-500/30 transition">💎 RISING & UNDERRATED</button>
+                </div>
+
+                <div class="flex flex-col lg:flex-row gap-3 justify-between">
+                    <div class="relative flex-grow max-w-2xl">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        </div>
+                        <input type="text" id="search-input" placeholder="Search Ronaldo, Neymar, Pelé, Mbappé, club, nation, trait..." 
+                            class="w-full pl-11 pr-4 py-2.5 bg-pitch-950 border border-slate-700/80 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:border-neon-green focus:ring-1 focus:ring-neon-green transition">
+                    </div>
+
+                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                        <select id="league-select" class="bg-pitch-950 border border-slate-700/80 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white font-medium focus:outline-none focus:border-neon-green cursor-pointer">
+                            <option value="ALL">All Leagues & Eras</option>
+                            <option value="Premier League">Premier League</option>
+                            <option value="La Liga">La Liga</option>
+                            <option value="Serie A">Serie A</option>
+                            <option value="Bundesliga">Bundesliga</option>
+                            <option value="Ligue 1">Ligue 1</option>
+                            <option value="Liga Portugal">Liga Portugal</option>
+                            <option value="Eredivisie">Eredivisie</option>
+                            <option value="Championship / 2. Bundesliga">Championship / 2. Bundesliga</option>
+                            <option value="Brasileirão / Argentine Primera">Brasileirão / Argentine Primera</option>
+                            <option value="MLS / Saudi Pro / J-League">MLS / Saudi Pro / J-League</option>
+                            <option value="Iconic Era">Iconic Legends Era</option>
+                        </select>
+
+                        <select id="sort-select" class="bg-pitch-950 border border-slate-700/80 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white font-medium focus:outline-none focus:border-neon-green cursor-pointer">
+                            <option value="ovr">Sort: Overall Rating (OVR)</option>
+                            <option value="topSpeed">Sort: Top Speed (km/h)</option>
+                            <option value="pace">Sort: Pace (PAC)</option>
+                            <option value="shooting">Sort: Shooting (SHO)</option>
+                            <option value="finishing">Sort: Finishing (FIN)</option>
+                            <option value="dribbling">Sort: Dribbling (DRI)</option>
+                            <option value="passing">Sort: Passing (PAS)</option>
+                            <option value="defending">Sort: Defending (DEF)</option>
+                            <option value="physicality">Sort: Physicality (PHY)</option>
+                            <option value="goals">Sort: Career Goals</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/60">
+                    <div class="flex flex-wrap items-center gap-1.5" id="position-filters">
+                        <button data-pos="ALL" class="pos-pill active px-3 py-1 rounded-lg text-xs font-bold bg-neon-green text-pitch-950 transition">All Positions</button>
+                        <button data-pos="FWD" class="pos-pill px-3 py-1 rounded-lg text-xs font-bold bg-pitch-800 text-slate-300 hover:bg-pitch-700 transition">Forwards (FWD)</button>
+                        <button data-pos="MID" class="pos-pill px-3 py-1 rounded-lg text-xs font-bold bg-pitch-800 text-slate-300 hover:bg-pitch-700 transition">Midfielders (MID)</button>
+                        <button data-pos="DEF" class="pos-pill px-3 py-1 rounded-lg text-xs font-bold bg-pitch-800 text-slate-300 hover:bg-pitch-700 transition">Defenders (DEF)</button>
+                        <button data-pos="GK" class="pos-pill px-3 py-1 rounded-lg text-xs font-bold bg-pitch-800 text-slate-300 hover:bg-pitch-700 transition">Goalkeepers (GK)</button>
+                    </div>
+                    <span id="results-counter" class="text-xs font-medium text-slate-400">Showing 48 of 1,000 players</span>
+                </div>
+            </div>
+
+            <!-- Grid -->
+            <div id="players-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+            <!-- Pagination -->
+            <div id="pagination-bar" class="glass-panel rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p id="pagination-info" class="text-xs text-slate-400">Displaying 1–48 of 1,000 players</p>
+                <div class="flex items-center gap-2">
+                    <button id="btn-prev-page" onclick="changePage(-1)" class="px-4 py-2 rounded-xl bg-pitch-800 hover:bg-pitch-700 text-xs font-bold text-slate-200 border border-slate-700 disabled:opacity-40 transition">← Previous 48</button>
+                    <span id="page-indicator" class="px-3 py-1.5 rounded-lg bg-pitch-950 border border-slate-800 text-xs font-bold text-neon-green">Page 1 / 21</span>
+                    <button id="btn-next-page" onclick="changePage(1)" class="px-4 py-2 rounded-xl bg-neon-green hover:bg-emerald-400 text-xs font-extrabold text-pitch-950 disabled:opacity-40 transition">Next 48 →</button>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden glass-panel rounded-2xl p-12 text-center">
+                <h3 class="text-lg font-bold text-white">No players match your criteria</h3>
+                <p class="text-sm text-slate-400 mt-1">Try resetting your search query or position filter.</p>
+                <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-neon-green text-pitch-950 text-sm font-bold hover:bg-emerald-400 transition">Reset Filters</button>
+            </div>
+        </section>
+
+        <!-- VIEW 2: COMPARE -->
+        <section id="view-compare" class="hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-5 sm:p-6">
+                <div class="border-b border-slate-800 pb-4 mb-5">
+                    <h2 class="font-sport text-2xl sm:text-3xl font-bold text-white uppercase tracking-wide">Head-to-Head Player Comparison</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Compare real player portraits, sprint telemetry, technical stats, and 6-axis radar shapes.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-pitch-950/80 p-4 rounded-xl border border-neon-green/30">
+                        <label for="compare-select-1" class="block text-xs font-bold uppercase tracking-wider text-neon-green mb-1.5">Player 1 (Green Polygon)</label>
+                        <input type="text" id="compare-filter-1" placeholder="Type to filter 1,000 players..." oninput="filterCompareDropdown(1)" class="w-full mb-2 bg-pitch-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:border-neon-green focus:outline-none">
+                        <select id="compare-select-1" onchange="renderComparison()" class="w-full bg-pitch-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold focus:border-neon-green focus:outline-none"></select>
+                    </div>
+                    <div class="bg-pitch-950/80 p-4 rounded-xl border border-neon-blue/30">
+                        <label for="compare-select-2" class="block text-xs font-bold uppercase tracking-wider text-neon-blue mb-1.5">Player 2 (Cyan Polygon)</label>
+                        <input type="text" id="compare-filter-2" placeholder="Type to filter 1,000 players..." oninput="filterCompareDropdown(2)" class="w-full mb-2 bg-pitch-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:border-neon-blue focus:outline-none">
+                        <select id="compare-select-2" onchange="renderComparison()" class="w-full bg-pitch-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold focus:border-neon-blue focus:outline-none"></select>
+                    </div>
+                </div>
+
+                <div id="compare-faces-banner" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-5 bg-pitch-950/70 rounded-2xl p-5 border border-slate-800 flex flex-col items-center">
+                        <div class="flex items-center justify-center gap-4 text-xs font-bold mb-3">
+                            <span class="flex items-center gap-1.5 text-neon-green"><span class="w-3 h-3 rounded-full bg-neon-green inline-block"></span><span id="legend-p1">Player 1</span></span>
+                            <span class="flex items-center gap-1.5 text-neon-blue"><span class="w-3 h-3 rounded-full bg-neon-blue inline-block"></span><span id="legend-p2">Player 2</span></span>
+                        </div>
+                        <div class="w-full max-w-[300px] aspect-square">
+                            <canvas id="compare-radar-canvas"></canvas>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7 bg-pitch-950/70 rounded-2xl p-5 border border-slate-800 space-y-4" id="compare-bars-container"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: SHORTLIST -->
+        <section id="view-shortlist" class="hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-5">
+                    <div>
+                        <h2 class="font-sport text-2xl sm:text-3xl font-bold text-white uppercase tracking-wide">Your Scouting Shortlist</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Star any player card to bookmark them here. Saved automatically in your browser.</p>
+                    </div>
+                    <button onclick="clearShortlist()" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-bold uppercase tracking-wider transition">Clear Shortlist</button>
+                </div>
+                <div id="shortlist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+                <div id="shortlist-empty" class="text-center py-12 text-slate-400 text-sm">No players shortlisted yet. Click the ★ icon on any player card to save them.</div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: ADD / DATA -->
+        <section id="view-add" class="hidden space-y-6">
+            <div class="max-w-3xl mx-auto glass-panel rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-sport text-xl font-bold text-white uppercase tracking-wide">Public Dataset Backup & CSV/JSON Tools</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Export all 1,000+ players as JSON, import CSV, or reset to defaults.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="exportDatabaseJSON()" class="px-4 py-2 rounded-xl bg-neon-blue/15 hover:bg-neon-blue/25 text-neon-blue border border-neon-blue/30 text-xs font-bold uppercase tracking-wider transition">Export JSON</button>
+                    <label class="px-4 py-2 rounded-xl bg-neon-green/15 hover:bg-neon-green/25 text-neon-green border border-neon-green/30 text-xs font-bold uppercase tracking-wider transition cursor-pointer">
+                        Import CSV
+                        <input type="file" id="csv-import-input" accept=".csv" class="hidden" onchange="handleCSVImport(event)">
+                    </label>
+                    <button type="button" onclick="resetDatabaseDefaults()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold uppercase tracking-wider transition">Reset DB</button>
+                </div>
+            </div>
+
+            <div class="max-w-3xl mx-auto glass-panel rounded-2xl p-6 sm:p-8">
+                <div class="border-b border-slate-800 pb-4 mb-6">
+                    <h2 class="font-sport text-2xl sm:text-3xl font-bold text-white uppercase tracking-wide">Add New Player Scouting Profile</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Create a custom footballer, classic legend, or rising gem. Saved locally in your browser database.</p>
+                </div>
+
+                <form id="add-player-form" onsubmit="handleAddPlayer(event)" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Full Name *</label>
+                            <input type="text" id="new-name" required placeholder="e.g. Neymar Jr" class="w-full bg-pitch-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-neon-green focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Category *</label>
+                            <select id="new-category" class="w-full bg-pitch-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-neon-green focus:outline-none">
+                                <option value="Current Star">Current Star</option>
+                                <option value="Legend">Legend</option>
+                                <option value="Rising / Underrated">Rising / Underrated</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Club / Iconic Era *</label>
+                            <input type="text" id="new-club" required placeholder="e.g. Santos FC" class="w-full bg-pitch-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-neon-green focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Nationality *</label>
+                            <input type="text" id="new-nation" required placeholder="e.g. Brazil" class="w-full bg-pitch-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-neon-green focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">League *</label>
+                            <select id="new-league" class="w-full bg-pitch-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-neon-green focus:outline-none">
+                                <option value="Premier League">Premier League</option>
+                                <option value="La Liga">La Liga</option>
+                                <option value="Serie A">Serie A</option>
+                                <option value="Bundesliga">Bundesliga</option>
+                                <option value="Ligue 1">Ligue 1</option>
+                                <option value="Liga Portugal">Liga Portugal</option>
+                                <option value="Eredivisie">Eredivisie</option>
+                                <option value="Brasileirão / Argentine Primera">Brasileirão / Argentine Primera</option>
+                                <option value="MLS / Saudi Pro / J-League">MLS / Saudi Pro / J-League</option>
+                                <option value="Iconic Era">Iconic Era</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Position *</label>
+                                <select id="new-pos" class="w-full bg-pitch-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-neon-green focus:outline-none">
+                                    <option value="ST">ST (Striker)</option>
+                                    <option value="LW">LW (Left Wing)</option>
+                                    <option value="RW">RW (Right Wing)</option>
+                                    <option value="CF">CF (Center Forward)</option>
+                                    <option value="CAM">CAM (Attacking Mid)</option>
+                                    <option value="CM">CM (Central Mid)</option>
+                                    <option value="CDM">CDM (Defensive Mid)</option>
+                                    <option value="CB">CB (Center Back)</option>
+                                    <option value="LB">LB (Left Back)</option>
+                                    <option value="RB">RB (Right Back)</option>
+                                    <option value="GK">GK (Goalkeeper)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Age *</label>
+                                <input type="number" id="new-age" required min="15" max="90" value="23" class="w-full bg-pitch-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-neon-green focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Preferred Foot</label>
+                                <select id="new-foot" class="w-full bg-pitch-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-neon-green focus:outline-none">
+                                    <option value="Right">Right</option>
+                                    <option value="Left">Left</option>
+                                    <option value="Both">Both</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Top Speed (km/h)</label>
+                                <input type="number" step="0.1" id="new-speed" required min="25" max="40" value="34.5" class="w-full bg-pitch-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-neon-green focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Photo URL (Optional)</label>
+                            <input type="url" id="new-photo" placeholder="https://... (auto-fetches Wikipedia if blank)" class="w-full bg-pitch-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-neon-green focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Archetype / Role</label>
+                            <input type="text" id="new-archetype" required placeholder="e.g. Flamboyant Samba Playmaker" class="w-full bg-pitch-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-neon-green focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="bg-pitch-950/80 rounded-2xl p-5 border border-slate-800 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-sport text-lg font-bold text-white uppercase tracking-wide">Core Attribute Ratings (0–99)</h4>
+                            <span class="text-xs font-bold text-neon-green">Est. OVR: <span id="new-ovr-preview" class="font-sport text-xl">80</span></span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div><div class="flex justify-between text-xs mb-1"><span class="text-slate-300 font-semibold">Pace (PAC)</span><span id="val-pace" class="text-neon-green font-bold">80</span></div><input type="range" id="new-pace" min="30" max="99" value="80" class="w-full" oninput="updateSliderPreview('pace')"></div>
+                            <div><div class="flex justify-between text-xs mb-1"><span class="text-slate-300 font-semibold">Shooting (SHO)</span><span id="val-shooting" class="text-neon-green font-bold">80</span></div><input type="range" id="new-shooting" min="30" max="99" value="80" class="w-full" oninput="updateSliderPreview('shooting')"></div>
+                            <div><div class="flex justify-between text-xs mb-1"><span class="text-slate-300 font-semibold">Finishing (FIN)</span><span id="val-finishing" class="text-neon-green font-bold">80</span></div><input type="range" id="new-finishing" min="30" max="99" value="80" class="w-full" oninput="updateSliderPreview('finishing')"></div>
+                            <div><div class="flex justify-between text-xs mb-1"><span class="text-slate-300 font-semibold">Passing (PAS)</span><span id="val-passing" class="text-neon-green font-bold">78</span></div><input type="range" id="new-passing" min="30" max="99" value="78" class="w-full" oninput="updateSliderPreview('passing')"></div>
+                            <div><div class="flex justify-between text-xs mb-1"><span class="text-slate-300 font-semibold">Dribbling (DRI)</span><span id="val-dribbling" class="text-neon-green font-bold">82</span></div><input type="range" id="new-dribbling" min="30" max="99" value="82" class="w-full" oninput="updateSliderPreview('dribbling')"></div>
+                            <div><div class="flex justify-between text-xs mb-1"><span class="text-slate-300 font-semibold">Defending (DEF)</span><span id="val-defending" class="text-neon-green font-bold">55</span></div><input type="range" id="new-defending" min="20" max="99" value="55" class="w-full" oninput="updateSliderPreview('defending')"></div>
+                            <div><div class="flex justify-between text-xs mb-1"><span class="text-slate-300 font-semibold">Physicality (PHY)</span><span id="val-physicality" class="text-neon-green font-bold">74</span></div><input type="range" id="new-physicality" min="30" max="99" value="74" class="w-full" oninput="updateSliderPreview('physicality')"></div>
+                            <div><div class="flex justify-between text-xs mb-1"><span class="text-slate-300 font-semibold">Career Goals</span></div><input type="number" id="new-goals" min="0" max="1500" value="45" class="w-full bg-pitch-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white focus:border-neon-green focus:outline-none"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Scouting Summary / Traits (comma separated)</label>
+                        <input type="text" id="new-traits" placeholder="e.g. Flair, Outside Foot Shot, Technical Dribbler" class="w-full bg-pitch-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-neon-green focus:outline-none">
+                    </div>
+
+                    <div class="flex justify-end gap-3 pt-2">
+                        <button type="reset" onclick="setTimeout(recalcOvrPreview, 10)" class="px-5 py-2.5 rounded-xl bg-pitch-800 hover:bg-pitch-700 text-sm font-semibold text-slate-300 transition">Clear</button>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-neon-green hover:bg-emerald-400 text-sm font-extrabold text-pitch-950 shadow-lg shadow-neon-green/20 transition">Add Player to Database</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Player Detail Modal -->
+    <div id="player-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 border border-slate-700 shadow-2xl relative" id="modal-content"></div>
+    </div>
+
+    <script>
+        // =========================================================
+        // 1. STATE & CONSTANTS (v4 clears old cached Ronaldo URL)
+        // =========================================================
+        const STORAGE_KEY = 'pitchiq_pro_1000_db_v4';
+        const SHORTLIST_KEY = 'pitchiq_pro_shortlist_v4';
+        const PAGE_SIZE = 48;
+
+        let players = [];
+        let filteredPlayers = [];
+        let shortlistIds = new Set();
+        let currentPage = 1;
+        let currentCategory = 'ALL';
+        let currentPosGroup = 'ALL';
+
+        // =========================================================
+        // 2. FACE / PORTRAIT GENERATOR + REAL WIKIPEDIA PHOTO LOADER
+        // =========================================================
+        const SKIN_TONES = ['#f9d5bb', '#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#5c3818'];
+        const HAIR_COLORS = ['#18181b', '#271a0c', '#452b11', '#6b4226', '#9a6b32', '#d6b47c', '#71717a', '#0f172a'];
+        const JERSEY_COLORS = [
+            ['#dc2626', '#991b1b'], ['#2563eb', '#1e3a8a'], ['#16a34a', '#14532d'],
+            ['#f59e0b', '#b45309'], ['#7c3aed', '#4c1d95'], ['#06b6d4', '#164e63'],
+            ['#e11d48', '#881337'], ['#1e293b', '#0f172a'], ['#f8fafc', '#94a3b8']
+        ];
+
+        function hashString(str) {
+            let h = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return Math.abs(h);
+        }
+
+        function generatePlayerFaceSVG(player) {
+            const seed = hashString((player.name || '') + (player.nation || '') + (player.club || ''));
+            const skin = SKIN_TONES[seed % SKIN_TONES.length];
+            const hair = HAIR_COLORS[(seed >> 3) % HAIR_COLORS.length];
+            const jerseyPair = JERSEY_COLORS[(seed >> 6) % JERSEY_COLORS.length];
+            const hairStyle = (seed >> 9) % 5;
+            const hasBeard = (seed >> 12) % 3 === 0;
+            const bgTone = player.category === 'Legend' ? '#3b2f0b' : (player.category === 'Rising / Underrated' ? '#082f49' : '#064e3b');
+            const ringTone = player.category === 'Legend' ? '#f59e0b' : (player.category === 'Rising / Underrated' ? '#06b6d4' : '#10b981');
+
+            let hairMarkup = '';
+            if (hairStyle === 0) hairMarkup = `<path d="M28,44 C28,24 72,24 72,44 C70,34 58,31 50,31 C42,31 30,34 28,44 Z" fill="${hair}"/>`;
+            else if (hairStyle === 1) hairMarkup = `<path d="M29,40 C31,21 69,21 71,40 C67,29 55,27 50,27 C45,27 33,29 29,40 Z" fill="${hair}"/>`;
+            else if (hairStyle === 2) hairMarkup = `<circle cx="34" cy="30" r="8" fill="${hair}"/><circle cx="44" cy="24" r="9" fill="${hair}"/><circle cx="56" cy="24" r="9" fill="${hair}"/><circle cx="66" cy="30" r="8" fill="${hair}"/><circle cx="30" cy="39" r="6" fill="${hair}"/><circle cx="70" cy="39" r="6" fill="${hair}"/>`;
+            else if (hairStyle === 3) hairMarkup = `<path d="M26,42 C24,20 76,20 74,42 L76,68 C72,66 69,58 68,50 C68,36 32,36 32,50 C31,58 28,66 24,68 Z" fill="${hair}"/>`;
+            else hairMarkup = `<path d="M31,37 C34,26 66,26 69,37 C64,31 36,31 31,37 Z" fill="${hair}" opacity="0.55"/>`;
+
+            const beardMarkup = hasBeard ? `<path d="M33,56 C33,70 43,74 50,74 C57,74 67,70 67,56 C64,63 58,66 50,66 C42,66 36,63 33,56 Z" fill="${hair}" opacity="0.7"/>` : '';
+
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="bg_${seed}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bgTone}"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="100" height="100" rx="18" fill="url(#bg_${seed})"/><path d="M16,100 C18,78 34,74 50,74 C66,74 82,78 84,100 Z" fill="${jerseyPair[0]}"/><path d="M40,74 L50,86 L60,74 Z" fill="${jerseyPair[1]}"/><rect x="42" y="65" width="16" height="14" rx="4" fill="${skin}"/><circle cx="30" cy="50" r="5" fill="${skin}"/><circle cx="70" cy="50" r="5" fill="${skin}"/><ellipse cx="50" cy="49" rx="19" ry="22" fill="${skin}"/><circle cx="43" cy="46" r="2.2" fill="#0f172a"/><circle cx="57" cy="46" r="2.2" fill="#0f172a"/><path d="M39,41 Q43,39 47,41" stroke="${hair}" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M53,41 Q57,39 61,41" stroke="${hair}" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M50,47 L49,54 L52,54" stroke="rgba(0,0,0,0.22)" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M44,59 Q50,63 56,59" stroke="#7c2d12" stroke-width="1.6" fill="none" stroke-linecap="round"/>${beardMarkup}${hairMarkup}<rect x="2" y="2" width="96" height="96" rx="16" fill="none" stroke="${ringTone}" stroke-opacity="0.35" stroke-width="2"/></svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        const WIKI_PHOTO_CACHE = {};
+        const WIKI_TITLE_OVERRIDES = {
+            "Cristiano Ronaldo": "Cristiano_Ronaldo",
+            "Ronaldo Nazário (R9)": "Ronaldo_(Brazilian_footballer)",
+            "Neymar Jr": "Neymar",
+            "Lionel Messi": "Lionel_Messi",
+            "Kylian Mbappé": "Kylian_Mbappé",
+            "Erling Haaland": "Erling_Haaland",
+            "Vinícius Júnior": "Vinícius_Júnior",
+            "Jude Bellingham": "Jude_Bellingham",
+            "Lamine Yamal": "Lamine_Yamal",
+            "Mohamed Salah": "Mohamed_Salah",
+            "Rodri": "Rodri_(footballer,_born_1996)",
+            "Virgil van Dijk": "Virgil_van_Dijk",
+            "Viktor Gyökeres": "Viktor_Gyökeres",
+            "Cole Palmer": "Cole_Palmer",
+            "Florian Wirtz": "Florian_Wirtz",
+            "Alisson Becker": "Alisson_Becker",
+            "Pelé": "Pelé",
+            "Diego Maradona": "Diego_Maradona",
+            "Johan Cruyff": "Johan_Cruyff",
+            "Zinedine Zidane": "Zinedine_Zidane",
+            "Ronaldinho": "Ronaldinho",
+            "Thierry Henry": "Thierry_Henry",
+            "Paolo Maldini": "Paolo_Maldini",
+            "Lev Yashin": "Lev_Yashin"
+        };
+
+        function getPlayerAvatar(player) {
+            if (WIKI_PHOTO_CACHE[player.name] && WIKI_PHOTO_CACHE[player.name] !== 'NONE') {
+                return WIKI_PHOTO_CACHE[player.name];
+            }
+            if (player.photoUrl && player.photoUrl.trim().length > 5 && !player.photoUrl.includes('wikimedia.org')) {
+                return player.photoUrl.trim();
+            }
+            return generatePlayerFaceSVG(player);
+        }
+
+        async function fetchRealPlayerPhoto(player, imgEl) {
+            if (!player || !imgEl) return;
+            if (WIKI_PHOTO_CACHE[player.name]) {
+                if (WIKI_PHOTO_CACHE[player.name] !== 'NONE') {
+                    imgEl.src = WIKI_PHOTO_CACHE[player.name];
+                }
+                return;
+            }
+
+            const slug = WIKI_TITLE_OVERRIDES[player.name] || player.name.replace(/\s+/g, '_');
+            try {
+                const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(slug)}`);
+                if (!res.ok) {
+                    WIKI_PHOTO_CACHE[player.name] = 'NONE';
+                    return;
+                }
+                const data = await res.json();
+                const url = data?.thumbnail?.source || data?.originalimage?.source;
+                if (url) {
+                    WIKI_PHOTO_CACHE[player.name] = url;
+                    imgEl.src = url;
+                } else {
+                    WIKI_PHOTO_CACHE[player.name] = 'NONE';
+                }
+            } catch {
+                WIKI_PHOTO_CACHE[player.name] = 'NONE';
+            }
+        }
+
+        function hydrateVisibleRealPhotos() {
+            document.querySelectorAll('img[data-player-id]').forEach(img => {
+                const id = Number(img.getAttribute('data-player-id'));
+                const p = players.find(x => x.id === id);
+                if (p && (!p.photoUrl || p.photoUrl.includes('wikimedia.org'))) {
+                    fetchRealPlayerPhoto(p, img);
+                }
+            });
+        }
+
+        // =========================================================
+        // 3. CURATED SEED + 1,000-PLAYER GENERATOR
+        // =========================================================
+        const CURATED_PLAYERS = [
+            { name: "Cristiano Ronaldo", club: "Al-Nassr FC", nation: "Portugal", league: "MLS / Saudi Pro / J-League", pos: "ST", age: 41, foot: "Right", topSpeed: 33.8, pace: 76, shooting: 93, finishing: 95, passing: 78, dribbling: 81, defending: 34, physicality: 80, goals: 950, category: "Current Star", archetype: "All-Time #7 Penalty Box Finisher", traits: ["188 cm", "Aerial Threat", "Power Shot", "Al-Nassr Captain"], photoUrl: "" },
+            { name: "Kylian Mbappé", club: "Real Madrid", nation: "France", league: "La Liga", pos: "ST", age: 27, foot: "Right", topSpeed: 37.9, pace: 97, shooting: 90, finishing: 92, passing: 80, dribbling: 92, defending: 36, physicality: 78, goals: 350, category: "Current Star", archetype: "Explosive Transition Striker", traits: ["Speed Dribbler", "Finesse Shot", "Clutch"], photoUrl: "" },
+            { name: "Erling Haaland", club: "Manchester City", nation: "Norway", league: "Premier League", pos: "ST", age: 25, foot: "Left", topSpeed: 36.2, pace: 89, shooting: 94, finishing: 97, passing: 68, dribbling: 80, defending: 45, physicality: 90, goals: 295, category: "Current Star", archetype: "Physically Dominant Poacher", traits: ["Aerial Threat", "Power Shot", "Sprint Burst"], photoUrl: "" },
+            { name: "Vinícius Júnior", club: "Real Madrid", nation: "Brazil", league: "La Liga", pos: "LW", age: 25, foot: "Right", topSpeed: 35.8, pace: 95, shooting: 85, finishing: 86, passing: 82, dribbling: 94, defending: 29, physicality: 69, goals: 125, category: "Current Star", archetype: "Direct 1v1 Wing Wizard", traits: ["Flair", "Trivela", "Explosive First Step"], photoUrl: "" },
+            { name: "Jude Bellingham", club: "Real Madrid", nation: "England", league: "La Liga", pos: "CAM", age: 22, foot: "Right", topSpeed: 33.9, pace: 82, shooting: 87, finishing: 88, passing: 86, dribbling: 89, defending: 78, physicality: 84, goals: 85, category: "Current Star", archetype: "Box-to-Box Attacking Engine", traits: ["Late Box Runs", "Leadership", "Press Resistant"], photoUrl: "" },
+            { name: "Lamine Yamal", club: "FC Barcelona", nation: "Spain", league: "La Liga", pos: "RW", age: 19, foot: "Left", topSpeed: 34.4, pace: 88, shooting: 81, finishing: 82, passing: 86, dribbling: 93, defending: 32, physicality: 58, goals: 38, category: "Current Star", archetype: "Inverted Creative Winger", traits: ["Curled Shots", "Vision", "Flair"], photoUrl: "" },
+            { name: "Mohamed Salah", club: "Liverpool", nation: "Egypt", league: "Premier League", pos: "RW", age: 33, foot: "Left", topSpeed: 35.0, pace: 89, shooting: 90, finishing: 92, passing: 83, dribbling: 89, defending: 45, physicality: 75, goals: 365, category: "Current Star", archetype: "Inside Forward Goal Machine", traits: ["Finesse Shot", "Off-the-Ball", "Durability"], photoUrl: "" },
+            { name: "Rodri", club: "Manchester City", nation: "Spain", league: "Premier League", pos: "CDM", age: 29, foot: "Right", topSpeed: 32.1, pace: 68, shooting: 75, finishing: 72, passing: 91, dribbling: 84, defending: 88, physicality: 86, goals: 48, category: "Current Star", archetype: "Deep-Lying Metronome", traits: ["Long Shot", "Tactical IQ", "Aerial Control"], photoUrl: "" },
+            { name: "Virgil van Dijk", club: "Liverpool", nation: "Netherlands", league: "Premier League", pos: "CB", age: 34, foot: "Right", topSpeed: 34.2, pace: 78, shooting: 60, finishing: 54, passing: 76, dribbling: 72, defending: 91, physicality: 88, goals: 58, category: "Current Star", archetype: "Commanding Ball-Playing CB", traits: ["Aerial Dominance", "Long Diagonal", "Composure"], photoUrl: "" },
+            { name: "Neymar Jr", club: "Santos FC", nation: "Brazil", league: "Brasileirão / Argentine Primera", pos: "LW", age: 34, foot: "Right", topSpeed: 34.5, pace: 86, shooting: 85, finishing: 86, passing: 87, dribbling: 95, defending: 37, physicality: 61, goals: 440, category: "Current Star", archetype: "Flamboyant Samba Playmaker", traits: ["5★ Skills", "Playmaker", "Free Kick"], photoUrl: "" },
+            { name: "Lionel Messi", club: "Inter Miami", nation: "Argentina", league: "MLS / Saudi Pro / J-League", pos: "RW", age: 38, foot: "Left", topSpeed: 32.5, pace: 79, shooting: 92, finishing: 94, passing: 94, dribbling: 95, defending: 34, physicality: 64, goals: 865, category: "Current Star", archetype: "All-Time Creative Maestro", traits: ["Vision", "Dribbling", "Dead Ball"], photoUrl: "" },
+            { name: "Viktor Gyökeres", club: "Sporting CP", nation: "Sweden", league: "Liga Portugal", pos: "ST", age: 27, foot: "Right", topSpeed: 35.1, pace: 89, shooting: 89, finishing: 91, passing: 72, dribbling: 83, defending: 38, physicality: 89, goals: 148, category: "Current Star", archetype: "Relentless Channel Runner", traits: ["Strength", "Finishing", "Stamina"], photoUrl: "" },
+            { name: "Cole Palmer", club: "Chelsea", nation: "England", league: "Premier League", pos: "CAM", age: 23, foot: "Left", topSpeed: 32.8, pace: 77, shooting: 85, finishing: 87, passing: 87, dribbling: 87, defending: 48, physicality: 66, goals: 52, category: "Current Star", archetype: "Ice-Cold Half-Space Creator", traits: ["Penalties", "Composure", "Through Balls"], photoUrl: "" },
+            { name: "Florian Wirtz", club: "Bayer Leverkusen", nation: "Germany", league: "Bundesliga", pos: "CAM", age: 22, foot: "Right", topSpeed: 33.5, pace: 83, shooting: 83, finishing: 84, passing: 89, dribbling: 91, defending: 51, physicality: 65, goals: 64, category: "Current Star", archetype: "Agile Between-the-Lines 10", traits: ["Tight Control", "Assist Maker", "IQ"], photoUrl: "" },
+            { name: "Alisson Becker", club: "Liverpool", nation: "Brazil", league: "Premier League", pos: "GK", age: 33, foot: "Right", topSpeed: 29.5, pace: 62, shooting: 45, finishing: 32, passing: 82, dribbling: 68, defending: 50, physicality: 84, goals: 1, category: "Current Star", archetype: "Sweeper-Keeper Shot Stopper", traits: ["1v1 Rush", "Distribution", "Reflexes"], photoUrl: "" },
+            // Legends
+            { name: "Pelé", club: "Santos FC / Brazil (1958-74)", nation: "Brazil", league: "Iconic Era", pos: "CF", age: 26, foot: "Both", topSpeed: 34.8, pace: 95, shooting: 96, finishing: 97, passing: 93, dribbling: 96, defending: 58, physicality: 82, goals: 757, category: "Legend", archetype: "O Rei — Complete Forward", traits: ["Two-Footed", "Leap", "Icon"], photoUrl: "" },
+            { name: "Diego Maradona", club: "Napoli / Argentina (1986)", nation: "Argentina", league: "Iconic Era", pos: "CAM", age: 25, foot: "Left", topSpeed: 33.6, pace: 92, shooting: 93, finishing: 92, passing: 94, dribbling: 99, defending: 40, physicality: 76, goals: 345, category: "Legend", archetype: "El Pibe de Oro", traits: ["Center of Gravity", "Free Kick", "Flair"], photoUrl: "" },
+            { name: "Ronaldo Nazário (R9)", club: "Inter / Real Madrid (1997-02)", nation: "Brazil", league: "Iconic Era", pos: "ST", age: 22, foot: "Both", topSpeed: 36.6, pace: 97, shooting: 95, finishing: 97, passing: 81, dribbling: 96, defending: 42, physicality: 84, goals: 414, category: "Legend", archetype: "Il Fenomeno", traits: ["Stepover", "Acceleration", "Power"], photoUrl: "" },
+            { name: "Johan Cruyff", club: "Ajax / Barcelona (1971-74)", nation: "Netherlands", league: "Iconic Era", pos: "CF", age: 27, foot: "Both", topSpeed: 34.5, pace: 91, shooting: 91, finishing: 91, passing: 93, dribbling: 95, defending: 48, physicality: 74, goals: 402, category: "Legend", archetype: "Total Football Architect", traits: ["Cruyff Turn", "Vision", "Leader"], photoUrl: "" },
+            { name: "Zinedine Zidane", club: "Juventus / Real Madrid (1998-06)", nation: "France", league: "Iconic Era", pos: "CAM", age: 28, foot: "Both", topSpeed: 32.8, pace: 83, shooting: 90, finishing: 88, passing: 95, dribbling: 96, defending: 70, physicality: 86, goals: 156, category: "Legend", archetype: "Graceful Midfield Maestro", traits: ["Roulette", "Volley", "First Touch"], photoUrl: "" },
+            { name: "Ronaldinho", club: "FC Barcelona (2004-06)", nation: "Brazil", league: "Iconic Era", pos: "LW", age: 25, foot: "Right", topSpeed: 34.1, pace: 92, shooting: 90, finishing: 89, passing: 91, dribbling: 98, defending: 36, physicality: 79, goals: 298, category: "Legend", archetype: "Joga Bonito Magician", traits: ["Elastico", "No-Look Pass", "Joy"], photoUrl: "" },
+            { name: "Thierry Henry", club: "Arsenal (2002-05)", nation: "France", league: "Iconic Era", pos: "ST", age: 26, foot: "Right", topSpeed: 36.1, pace: 95, shooting: 93, finishing: 95, passing: 85, dribbling: 92, defending: 48, physicality: 80, goals: 411, category: "Legend", archetype: "Gliding Invincible Finisher", traits: ["Side-Foot Finish", "Pace", "IQ"], photoUrl: "" },
+            { name: "Paolo Maldini", club: "AC Milan (1988-05)", nation: "Italy", league: "Iconic Era", pos: "CB", age: 29, foot: "Both", topSpeed: 33.4, pace: 86, shooting: 58, finishing: 52, passing: 80, dribbling: 76, defending: 97, physicality: 86, goals: 40, category: "Legend", archetype: "Il Capitano — Defensive Art", traits: ["Timing", "Positioning", "Elegance"], photoUrl: "" },
+            { name: "Lev Yashin", club: "Dynamo Moscow (1956-63)", nation: "Russia", league: "Iconic Era", pos: "GK", age: 30, foot: "Right", topSpeed: 30.2, pace: 70, shooting: 40, finishing: 30, passing: 78, dribbling: 65, defending: 55, physicality: 88, goals: 0, category: "Legend", archetype: "Black Spider", traits: ["Ballon d'Or GK", "Command", "Reflexes"], photoUrl: "" }
+        ];
+
+        const FIRST_NAMES = ["Mateo","Lucas","Enzo","Gabriel","Thiago","Leo","Julian","Diego","Hugo","Arthur","Nico","Luka","Marco","Rafael","Bruno","Carlos","Daniel","David","Elias","Felix","Gael","Henrik","Ivan","Jonas","Kai","Liam","Milan","Noah","Omar","Pablo","Ramiro","Soren","Tomas","Viktor","Youssef","Zoran","Amir","Bastian","Ciro","Dante","Emil","Fabio","Giacomo","Haruto","Iker","Kaito","Marek","Nabil","Oskar","Pietro","Renato","Samir","Tariq","Umar","Valentin","Willem","Xavi","Yuri","Zack","Bilal","Hassan","Ademola","Kwame","Sadio","Hakim","Riyad","Kepa","Mikel","Andres"];
+        const LAST_NAMES = ["Silva","Santos","Fernandez","Gomez","Rossi","Bianchi","Muller","Schmidt","Weber","Laurent","Dupont","Moreau","Costa","Pereira","Vargas","Mendez","Novak","Kovacic","Popovic","Lindqvist","Berg","Eriksen","Sato","Tanaka","Kim","Park","Okafor","Diallo","Toure","Benali","Haddad","Mansour","Zayed","Alvarez","Rojas","Cabrera","Salazar","Conti","Esposito","Richter","Bauer","Mercier","Roux","Carvalho","Nunes","Bakker","Jansen","Vries","Kral","Simek","Mora","Soto","Ortega","Pinto","Cruz","Reyes","Lopes","Dias","Sousa","Ferreira"];
+        const CLUBS_BY_LEAGUE = {
+            "Premier League": ["Arsenal","Liverpool","Man City","Chelsea","Newcastle","Aston Villa","Tottenham","Brighton","Brentford","Fulham"],
+            "La Liga": ["Real Madrid","Barcelona","Atletico Madrid","Athletic Club","Real Sociedad","Villarreal","Girona","Betis","Sevilla"],
+            "Serie A": ["Inter Milan","AC Milan","Juventus","Napoli","Atalanta","Roma","Lazio","Fiorentina","Bologna"],
+            "Bundesliga": ["Bayern Munich","Bayer Leverkusen","Dortmund","RB Leipzig","Stuttgart","Eintracht Frankfurt","Wolfsburg"],
+            "Ligue 1": ["PSG","Monaco","Marseille","Lille","Lyon","Lens","Nice","Rennes"],
+            "Liga Portugal": ["Sporting CP","Benfica","FC Porto","Braga","Vitoria SC"],
+            "Eredivisie": ["PSV","Ajax","Feyenoord","AZ Alkmaar","Twente"],
+            "Championship / 2. Bundesliga": ["Leeds United","Burnley","Sunderland","Middlesbrough","Hamburger SV","FC Köln","Schalke 04"],
+            "Brasileirão / Argentine Primera": ["Flamengo","Palmeiras","Santos FC","River Plate","Boca Juniors","Corinthians","Botafogo"],
+            "MLS / Saudi Pro / J-League": ["Inter Miami","LAFC","Al-Hilal","Al-Nassr","Al-Ittihad","Vissel Kobe","Yokohama FM"],
+            "Iconic Era": ["AC Milan Legends","Real Madrid Galácticos","Barça Dream Team","Ajax '74","Santos '62","United '99","Arsenal Invincibles"]
+        };
+        const NATIONS = ["Brazil","Argentina","France","Spain","England","Germany","Italy","Portugal","Netherlands","Belgium","Croatia","Uruguay","Colombia","Nigeria","Senegal","Morocco","Egypt","Japan","South Korea","Sweden","Norway","Denmark","Poland","Serbia","Switzerland","USA","Mexico","Pakistan","Turkey"];
+        const POSITIONS = ["ST","LW","RW","CF","CAM","CM","CDM","CB","LB","RB","GK"];
+        const ARCHETYPES = {
+            FWD: ["Clinical Poacher","Explosive Winger","False Nine","Channel Runner","Target Man","Inside Forward"],
+            MID: ["Deep-Lying Playmaker","Box-to-Box Engine","Ball Winner","Advanced 10","Mezzala","Press-Resistant Pivot"],
+            DEF: ["Ball-Playing CB","Overlapping Wingback","Inverted Fullback","Stopper","Sweeper"],
+            GK: ["Sweeper-Keeper","Shot Stopper","Penalty Specialist"]
+        };
+        const TRAIT_POOL = ["Finesse Shot","Power Shot","Speed Dribbler","Aerial Threat","Vision","Press Resistant","Long Diagonal","Leadership","Clutch","Flair","Trivela","Stamina","Interceptions","Free Kick"];
+
+        function getPosGroup(pos) {
+            if (["ST","LW","RW","CF"].includes(pos)) return "FWD";
+            if (["CAM","CM","CDM"].includes(pos)) return "MID";
+            if (["CB","LB","RB"].includes(pos)) return "DEF";
+            return "GK";
+        }
+
+        function computeOvr(p) {
+            const g = getPosGroup(p.pos);
+            if (g === "FWD") return Math.round(p.pace * 0.2 + p.shooting * 0.25 + p.finishing * 0.25 + p.dribbling * 0.18 + p.passing * 0.06 + p.physicality * 0.06);
+            if (g === "MID") return Math.round(p.passing * 0.28 + p.dribbling * 0.24 + p.pace * 0.12 + p.shooting * 0.12 + p.defending * 0.12 + p.physicality * 0.12);
+            if (g === "DEF") return Math.round(p.defending * 0.36 + p.physicality * 0.26 + p.pace * 0.16 + p.passing * 0.12 + p.dribbling * 0.06 + p.shooting * 0.04);
+            return Math.round(p.defending * 0.2 + p.physicality * 0.32 + p.passing * 0.2 + p.dribbling * 0.14 + p.pace * 0.14);
+        }
+
+        function generateDefault1000Players() {
+            const list = [];
+            let idCounter = 1;
+            CURATED_PLAYERS.forEach(cp => {
+                const p = { ...cp, id: idCounter++ };
+                p.ovr = computeOvr(p);
+                list.push(p);
+            });
+
+            let seed = 4202026;
+            const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+            const pick = arr => arr[Math.floor(rand() * arr.length)];
+            const range = (min, max) => Math.floor(rand() * (max - min + 1)) + min;
+
+            const target = { "Current Star": 200, "Legend": 150, "Rising / Underrated": 650 };
+            const counts = { "Current Star": 0, "Legend": 0, "Rising / Underrated": 0 };
+            list.forEach(p => counts[p.category]++);
+            const leaguesNonIconic = Object.keys(CLUBS_BY_LEAGUE).filter(l => l !== "Iconic Era");
+
+            for (const cat of ["Current Star", "Legend", "Rising / Underrated"]) {
+                while (counts[cat] < target[cat]) {
+                    const pos = pick(POSITIONS);
+                    const g = getPosGroup(pos);
+                    const league = cat === "Legend" ? "Iconic Era" : pick(leaguesNonIconic);
+                    const club = pick(CLUBS_BY_LEAGUE[league]);
+                    const nation = pick(NATIONS);
+                    const name = `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`;
+                    const base = cat === "Legend" ? range(83, 94) : (cat === "Current Star" ? range(79, 89) : range(68, 81));
+                    const jitter = () => range(-10, 8);
+
+                    const p = {
+                        id: idCounter++, name, club, nation, league, pos,
+                        age: cat === "Legend" ? range(23, 33) : (cat === "Rising / Underrated" ? range(17, 24) : range(21, 34)),
+                        foot: rand() > 0.7 ? "Left" : (rand() > 0.9 ? "Both" : "Right"),
+                        topSpeed: Number((29.5 + (base - 65) * 0.16 + rand() * 3.8).toFixed(1)),
+                        pace: Math.min(98, Math.max(45, (g === "GK" ? 55 : base) + jitter())),
+                        shooting: Math.min(97, Math.max(35, (g === "FWD" ? base + 2 : (g === "DEF" ? base - 25 : base - 8)) + jitter())),
+                        finishing: Math.min(98, Math.max(30, (g === "FWD" ? base + 3 : (g === "DEF" ? base - 30 : base - 10)) + jitter())),
+                        passing: Math.min(97, Math.max(48, (g === "MID" ? base + 4 : base - 5) + jitter())),
+                        dribbling: Math.min(97, Math.max(45, (g === "FWD" || g === "MID" ? base + 2 : base - 12) + jitter())),
+                        defending: Math.min(97, Math.max(25, (g === "DEF" ? base + 4 : (g === "FWD" ? 38 : base - 15)) + jitter())),
+                        physicality: Math.min(96, Math.max(48, (g === "DEF" || g === "GK" ? base + 2 : base - 5) + jitter())),
+                        goals: cat === "Legend" ? range(40, 420) : (g === "FWD" ? range(15, 190) : (g === "GK" ? range(0, 2) : range(5, 75))),
+                        category: cat, archetype: pick(ARCHETYPES[g]),
+                        traits: [pick(TRAIT_POOL), pick(TRAIT_POOL)].filter((v, i, a) => a.indexOf(v) === i),
+                        photoUrl: ""
+                    };
+                    p.ovr = computeOvr(p);
+                    list.push(p);
+                    counts[cat]++;
+                }
+            }
+            return list;
+        }
+
+        // =========================================================
+        // 4. STORAGE & INIT
+        // =========================================================
+        function loadDatabase() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) players = parsed;
+                }
+            } catch (e) { console.warn("Failed to parse saved DB, regenerating.", e); }
+            if (!players || players.length === 0) {
+                players = generateDefault1000Players();
+                saveDatabase();
+            }
+            try {
+                const sl = JSON.parse(localStorage.getItem(SHORTLIST_KEY) || '[]');
+                shortlistIds = new Set(Array.isArray(sl) ? sl : []);
+            } catch { shortlistIds = new Set(); }
+            updateShortlistBadge();
+        }
+
+        function saveDatabase() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(players)); }
+            catch (e) { showToast("Local storage full — keeping changes in memory.", "warn"); }
+        }
+
+        function saveShortlist() {
+            localStorage.setItem(SHORTLIST_KEY, JSON.stringify([...shortlistIds]));
+            updateShortlistBadge();
+        }
+
+        function updateShortlistBadge() {
+            const el = document.getElementById('shortlist-count');
+            if (el) el.textContent = shortlistIds.size;
+        }
+
+        function resetDatabaseDefaults() {
+            localStorage.removeItem(STORAGE_KEY);
+            players = generateDefault1000Players();
+            saveDatabase();
+            updateKPIs();
+            applyFilters();
+            populateCompareDropdowns();
+            showToast("Database reset with live Wikipedia photos & Ronaldo!");
+        }
+
+        // =========================================================
+        // 5. TOAST, TABS & KPIs
+        // =========================================================
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colors = type === 'error' ? 'bg-rose-500/90 text-white border-rose-400' : (type === 'warn' ? 'bg-amber-500/90 text-pitch-950 border-amber-300' : 'bg-neon-green/95 text-pitch-950 border-emerald-300');
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-bold border shadow-xl transition-all duration-300 ${colors}`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(8px)'; setTimeout(() => toast.remove(), 300); }, 2800);
+        }
+
+        function switchTab(tab) {
+            ['directory', 'compare', 'shortlist', 'add'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (!view || !btn) return;
+                if (t === tab) {
+                    view.classList.remove('hidden');
+                    btn.className = "nav-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-neon-green text-pitch-950 shadow-sm flex items-center space-x-1.5";
+                } else {
+                    view.classList.add('hidden');
+                    btn.className = "nav-btn px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white hover:bg-pitch-800 flex items-center space-x-1.5";
+                }
+            });
+            if (tab === 'compare') {
+                if (document.getElementById('compare-select-1').options.length === 0) populateCompareDropdowns();
+                renderComparison();
+            } else if (tab === 'shortlist') {
+                renderShortlist();
+            }
+        }
+
+        function updateKPIs() {
+            const total = players.length;
+            const stars = players.filter(p => p.category === 'Current Star').length;
+            const legends = players.filter(p => p.category === 'Legend').length;
+            const rising = players.filter(p => p.category === 'Rising / Underrated').length;
+            const fastest = players.reduce((best, p) => (p.topSpeed > (best?.topSpeed || 0) ? p : best), players[0]);
+
+            document.getElementById('kpi-total-players').textContent = total.toLocaleString();
+            document.getElementById('kpi-breakdown').textContent = `${stars} Stars • ${legends} Legends • ${rising} Gems`;
+            document.getElementById('kpi-legends-count').textContent = legends;
+            document.getElementById('kpi-rising-count').textContent = rising;
+            if (fastest) {
+                document.getElementById('kpi-fastest-speed').textContent = `${fastest.topSpeed.toFixed(1)} km/h`;
+                document.getElementById('kpi-fastest-name').textContent = fastest.name;
+            }
+        }
+
+        // =========================================================
+        // 6. FILTERING, SORTING & GRID
+        // =========================================================
+        function applyFilters() {
+            const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            const league = document.getElementById('league-select')?.value || 'ALL';
+            const sortBy = document.getElementById('sort-select')?.value || 'ovr';
+
+            filteredPlayers = players.filter(p => {
+                if (currentCategory !== 'ALL' && p.category !== currentCategory) return false;
+                if (currentPosGroup !== 'ALL' && getPosGroup(p.pos) !== currentPosGroup) return false;
+                if (league !== 'ALL' && p.league !== league) return false;
+                if (query) {
+                    const hay = `${p.name} ${p.club} ${p.nation} ${p.league} ${p.pos} ${p.archetype} ${(p.traits || []).join(' ')}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            filteredPlayers.sort((a, b) => (b[sortBy] || 0) - (a[sortBy] || 0));
+            currentPage = 1;
+            renderGrid();
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('league-select').value = 'ALL';
+            document.getElementById('sort-select').value = 'ovr';
+            currentCategory = 'ALL';
+            currentPosGroup = 'ALL';
+            document.querySelectorAll('.cat-pill').forEach(b => {
+                b.className = b.dataset.cat === 'ALL'
+                    ? "cat-pill active px-3.5 py-1.5 rounded-xl text-xs font-extrabold tracking-wide bg-neon-green text-pitch-950 transition"
+                    : "cat-pill px-3.5 py-1.5 rounded-xl text-xs font-bold tracking-wide bg-pitch-800 text-slate-200 hover:bg-pitch-700 border border-slate-700/70 transition";
+            });
+            document.querySelectorAll('.pos-pill').forEach(b => {
+                b.className = b.dataset.pos === 'ALL'
+                    ? "pos-pill active px-3 py-1 rounded-lg text-xs font-bold bg-neon-green text-pitch-950 transition"
+                    : "pos-pill px-3 py-1 rounded-lg text-xs font-bold bg-pitch-800 text-slate-300 hover:bg-pitch-700 transition";
+            });
+            applyFilters();
+        }
+
+        function changePage(delta) {
+            const totalPages = Math.max(1, Math.ceil(filteredPlayers.length / PAGE_SIZE));
+            currentPage = Math.min(totalPages, Math.max(1, currentPage + delta));
+            renderGrid();
+            window.scrollTo({ top: 180, behavior: 'smooth' });
+        }
+
+        function buildPlayerCardHTML(p) {
+            const isBookmarked = shortlistIds.has(p.id);
+            const avatar = getPlayerAvatar(p);
+            const badgeColor = p.category === 'Legend'
+                ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                : (p.category === 'Rising / Underrated' ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30' : 'bg-neon-green/15 text-neon-green border-neon-green/30');
+            const ovrColor = p.ovr >= 90 ? 'text-neon-gold' : (p.ovr >= 82 ? 'text-neon-green' : 'text-neon-blue');
+
+            return `
+                <article class="player-card rounded-2xl p-4 flex flex-col gap-3 relative cursor-pointer" onclick="openPlayerModal(${p.id})">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img data-player-id="${p.id}" src="${avatar}" alt="${p.name}" loading="lazy"
+                                onerror="this.onerror=null;this.src=generatePlayerFaceSVG({name:'${p.name.replace(/'/g,"")}',nation:'${p.nation}',club:'${p.club}',category:'${p.category}'})"
+                                class="w-14 h-14 rounded-2xl object-cover object-top border border-slate-700/80 shadow-md shrink-0 bg-pitch-950">
+                            <div class="min-w-0">
+                                <span class="inline-block text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded border ${badgeColor} mb-1">${p.category}</span>
+                                <h3 class="font-bold text-sm text-white truncate">${p.name}</h3>
+                                <p class="text-[11px] text-slate-400 truncate">${p.club} • ${p.nation}</p>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0 flex flex-col items-end">
+                            <span class="font-sport text-3xl font-extrabold leading-none ${ovrColor}">${p.ovr}</span>
+                            <span class="text-[10px] font-bold text-slate-300 mt-0.5 px-1.5 py-0.5 rounded bg-pitch-950 border border-slate-700">${p.pos}</span>
+                        </div>
+                    </div>
+
+                    <p class="text-[11px] text-slate-300 bg-pitch-950/70 px-2.5 py-1.5 rounded-lg border border-slate-800/80 truncate">⚡ ${p.archetype}</p>
+
+                    <div class="grid grid-cols-3 gap-1.5 text-center">
+                        <div class="bg-pitch-950/70 rounded-lg py-1.5 border border-slate-800/60"><div class="text-[10px] text-slate-400">PAC</div><div class="font-sport text-base font-bold text-white">${p.pace}</div></div>
+                        <div class="bg-pitch-950/70 rounded-lg py-1.5 border border-slate-800/60"><div class="text-[10px] text-slate-400">SHO</div><div class="font-sport text-base font-bold text-white">${p.shooting}</div></div>
+                        <div class="bg-pitch-950/70 rounded-lg py-1.5 border border-slate-800/60"><div class="text-[10px] text-slate-400">DRI</div><div class="font-sport text-base font-bold text-white">${p.dribbling}</div></div>
+                        <div class="bg-pitch-950/70 rounded-lg py-1.5 border border-slate-800/60"><div class="text-[10px] text-slate-400">PAS</div><div class="font-sport text-base font-bold text-white">${p.passing}</div></div>
+                        <div class="bg-pitch-950/70 rounded-lg py-1.5 border border-slate-800/60"><div class="text-[10px] text-slate-400">DEF</div><div class="font-sport text-base font-bold text-white">${p.defending}</div></div>
+                        <div class="bg-pitch-950/70 rounded-lg py-1.5 border border-slate-800/60"><div class="text-[10px] text-slate-400">SPD</div><div class="font-sport text-sm font-bold text-neon-blue">${p.topSpeed}</div></div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1 border-t border-slate-800/60 text-[11px]">
+                        <span class="text-slate-400">Goals: <strong class="text-white">${p.goals}</strong></span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="event.stopPropagation(); toggleShortlist(${p.id})" class="px-2 py-1 rounded-lg border transition text-xs font-bold ${isBookmarked ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-pitch-950 text-slate-400 border-slate-700 hover:text-amber-300'}">${isBookmarked ? '★' : '☆'}</button>
+                            <button type="button" onclick="event.stopPropagation(); sendToCompare(${p.id})" class="px-2.5 py-1 rounded-lg bg-neon-blue/10 hover:bg-neon-blue/25 text-neon-blue border border-neon-blue/30 font-bold transition">Compare</button>
+                        </div>
+                    </div>
+                </article>`;
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('players-grid');
+            const empty = document.getElementById('empty-state');
+            const pagBar = document.getElementById('pagination-bar');
+
+            const total = filteredPlayers.length;
+            const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+            const start = (currentPage - 1) * PAGE_SIZE;
+            const end = Math.min(total, start + PAGE_SIZE);
+            const slice = filteredPlayers.slice(start, end);
+
+            document.getElementById('results-counter').textContent = `Showing ${slice.length} of ${total.toLocaleString()} players`;
+            document.getElementById('pagination-info').textContent = total > 0 ? `Displaying ${start + 1}–${end} of ${total.toLocaleString()} players` : '0 players found';
+            document.getElementById('page-indicator').textContent = `Page ${currentPage} / ${totalPages}`;
+            document.getElementById('btn-prev-page').disabled = currentPage <= 1;
+            document.getElementById('btn-next-page').disabled = currentPage >= totalPages;
+
+            if (total === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                pagBar.classList.add('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            pagBar.classList.remove('hidden');
+            grid.innerHTML = slice.map(buildPlayerCardHTML).join('');
+            hydrateVisibleRealPhotos();
+        }
+
+        // =========================================================
+        // 7. SHORTLIST, MODAL & COMPARE
+        // =========================================================
+        function toggleShortlist(id) {
+            if (shortlistIds.has(id)) { shortlistIds.delete(id); showToast("Removed from shortlist."); }
+            else { shortlistIds.add(id); showToast("Saved to scouting shortlist ★"); }
+            saveShortlist();
+            renderGrid();
+            if (!document.getElementById('view-shortlist').classList.contains('hidden')) renderShortlist();
+        }
+
+        function clearShortlist() {
+            shortlistIds.clear();
+            saveShortlist();
+            renderShortlist();
+            renderGrid();
+            showToast("Shortlist cleared.");
+        }
+
+        function renderShortlist() {
+            const grid = document.getElementById('shortlist-grid');
+            const empty = document.getElementById('shortlist-empty');
+            const list = players.filter(p => shortlistIds.has(p.id));
+            if (list.length === 0) { grid.innerHTML = ''; empty.classList.remove('hidden'); }
+            else { empty.classList.add('hidden'); grid.innerHTML = list.map(buildPlayerCardHTML).join(''); hydrateVisibleRealPhotos(); }
+        }
+
+        function openPlayerModal(id) {
+            const p = players.find(x => x.id === id);
+            if (!p) return;
+            const modal = document.getElementById('player-modal');
+            const content = document.getElementById('modal-content');
+            const avatar = getPlayerAvatar(p);
+            const statRows = [
+                ['Pace', p.pace, 'bg-neon-green'],
+                ['Shooting', p.shooting, 'bg-neon-gold'],
+                ['Finishing', p.finishing, 'bg-amber-400'],
+                ['Passing', p.passing, 'bg-neon-blue'],
+                ['Dribbling', p.dribbling, 'bg-neon-purple'],
+                ['Defending', p.defending, 'bg-rose-400'],
+                ['Physicality', p.physicality, 'bg-emerald-400']
+            ];
+
+            content.innerHTML = `
+                <button onclick="closePlayerModal()" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-pitch-950 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center font-bold">✕</button>
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 border-b border-slate-800 pb-5 mb-5">
+                    <img data-player-id="${p.id}" src="${avatar}" alt="${p.name}" onerror="this.onerror=null;this.src=generatePlayerFaceSVG({name:'${p.name.replace(/'/g,"")}',nation:'${p.nation}',club:'${p.club}',category:'${p.category}'})" class="w-24 h-24 rounded-2xl object-cover object-top border-2 border-neon-green/50 shadow-xl bg-pitch-950">
+                    <div class="text-center sm:text-left">
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+                            <span class="px-2 py-0.5 rounded bg-neon-green/15 text-neon-green border border-neon-green/30 text-[10px] font-extrabold uppercase">${p.category}</span>
+                            <span class="px-2 py-0.5 rounded bg-pitch-950 text-slate-300 border border-slate-700 text-[10px] font-bold">${p.pos}</span>
+                            <span class="px-2 py-0.5 rounded bg-neon-blue/15 text-neon-blue border border-neon-blue/30 text-[10px] font-bold">${p.topSpeed} km/h</span>
+                        </div>
+                        <h2 class="font-sport text-3xl font-extrabold text-white tracking-wide">${p.name}</h2>
+                        <p class="text-sm text-slate-300">${p.club} • ${p.nation} • ${p.league}</p>
+                        <p class="text-xs text-slate-400 mt-1">Age: <strong class="text-white">${p.age}</strong> | Foot: <strong class="text-white">${p.foot}</strong> | Career Goals: <strong class="text-neon-green">${p.goals}</strong></p>
+                    </div>
+                    <div class="sm:ml-auto text-center bg-pitch-950 px-5 py-3 rounded-2xl border border-slate-800">
+                        <div class="text-[10px] text-slate-400 font-bold uppercase">OVR</div>
+                        <div class="font-sport text-5xl font-extrabold text-neon-green leading-none">${p.ovr}</div>
+                    </div>
+                </div>
+                <div class="mb-5">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Role & Key Traits</h4>
+                    <p class="text-sm text-white font-semibold mb-2">⚡ ${p.archetype}</p>
+                    <div class="flex flex-wrap gap-1.5">${(p.traits || []).map(t => `<span class="px-2.5 py-1 rounded-lg bg-pitch-950 border border-slate-700 text-xs text-slate-200 font-medium">${t}</span>`).join('')}</div>
+                </div>
+                <div class="space-y-3">
+                    ${statRows.map(([label, val, color]) => `<div><div class="flex justify-between text-xs font-semibold mb-1"><span class="text-slate-300">${label}</span><span class="text-white font-sport text-sm">${val} / 99</span></div><div class="h-2 bg-pitch-950 rounded-full overflow-hidden border border-slate-800"><div class="h-full ${color} stat-bar-fill rounded-full" style="width:${val}%"></div></div></div>`).join('')}
+                </div>
+                <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-slate-800">
+                    <button onclick="toggleShortlist(${p.id}); openPlayerModal(${p.id});" class="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition">${shortlistIds.has(p.id) ? '★ Shortlisted' : '☆ Add to Shortlist'}</button>
+                    <button onclick="closePlayerModal(); sendToCompare(${p.id});" class="px-5 py-2 rounded-xl bg-neon-green hover:bg-emerald-400 text-pitch-950 text-xs font-extrabold transition">Compare Head-to-Head</button>
+                </div>`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            hydrateVisibleRealPhotos();
+        }
+
+        function closePlayerModal() {
+            const modal = document.getElementById('player-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function populateCompareDropdowns(filter1 = '', filter2 = '') {
+            const s1 = document.getElementById('compare-select-1');
+            const s2 = document.getElementById('compare-select-2');
+            const prev1 = s1.value || (players[0]?.id ?? '');
+            const prev2 = s2.value || (players[1]?.id ?? '');
+            const makeOpts = (q, selectedId) => {
+                const lower = q.trim().toLowerCase();
+                const subset = lower ? players.filter(p => `${p.name} ${p.club} ${p.pos}`.toLowerCase().includes(lower)) : players;
+                return subset.slice(0, 250).map(p => `<option value="${p.id}" ${String(p.id) === String(selectedId) ? 'selected' : ''}>${p.name} (${p.pos} • ${p.ovr} OVR) — ${p.club}</option>`).join('');
+            };
+            if (s1) s1.innerHTML = makeOpts(filter1, prev1);
+            if (s2) s2.innerHTML = makeOpts(filter2, prev2);
+        }
+
+        function filterCompareDropdown(slot) {
+            const q = document.getElementById(`compare-filter-${slot}`).value || '';
+            const select = document.getElementById(`compare-select-${slot}`);
+            const lower = q.trim().toLowerCase();
+            const subset = lower ? players.filter(p => `${p.name} ${p.club} ${p.pos}`.toLowerCase().includes(lower)) : players;
+            select.innerHTML = subset.slice(0, 250).map(p => `<option value="${p.id}">${p.name} (${p.pos} • ${p.ovr} OVR) — ${p.club}</option>`).join('');
+            renderComparison();
+        }
+
+        function sendToCompare(id) {
+            switchTab('compare');
+            populateCompareDropdowns();
+            document.getElementById('compare-select-1').value = String(id);
+            renderComparison();
+        }
+
+        function renderComparison() {
+            const id1 = Number(document.getElementById('compare-select-1')?.value);
+            const id2 = Number(document.getElementById('compare-select-2')?.value);
+            const p1 = players.find(p => p.id === id1) || players[0];
+            const p2 = players.find(p => p.id === id2) || players[1] || players[0];
+            if (!p1 || !p2) return;
+
+            document.getElementById('legend-p1').textContent = p1.name;
+            document.getElementById('legend-p2').textContent = p2.name;
+
+            document.getElementById('compare-faces-banner').innerHTML = `
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-pitch-950 border border-neon-green/30">
+                    <img data-player-id="${p1.id}" src="${getPlayerAvatar(p1)}" alt="${p1.name}" class="w-16 h-16 rounded-xl object-cover object-top border border-neon-green/50">
+                    <div><p class="font-bold text-white text-sm">${p1.name}</p><p class="text-xs text-slate-400">${p1.club} • ${p1.pos}</p><p class="font-sport text-xl font-bold text-neon-green">${p1.ovr} OVR</p></div>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-pitch-950 border border-neon-blue/30">
+                    <img data-player-id="${p2.id}" src="${getPlayerAvatar(p2)}" alt="${p2.name}" class="w-16 h-16 rounded-xl object-cover object-top border border-neon-blue/50">
+                    <div><p class="font-bold text-white text-sm">${p2.name}</p><p class="text-xs text-slate-400">${p2.club} • ${p2.pos}</p><p class="font-sport text-xl font-bold text-neon-blue">${p2.ovr} OVR</p></div>
+                </div>`;
+            hydrateVisibleRealPhotos();
+
+            const stats = [
+                ['Overall (OVR)', p1.ovr, p2.ovr], ['Top Speed (km/h)', p1.topSpeed, p2.topSpeed, 40],
+                ['Pace (PAC)', p1.pace, p2.pace], ['Shooting (SHO)', p1.shooting, p2.shooting],
+                ['Finishing (FIN)', p1.finishing, p2.finishing], ['Passing (PAS)', p1.passing, p2.passing],
+                ['Dribbling (DRI)', p1.dribbling, p2.dribbling], ['Defending (DEF)', p1.defending, p2.defending],
+                ['Physicality (PHY)', p1.physicality, p2.physicality], ['Career Goals', p1.goals, p2.goals, Math.max(100, p1.goals, p2.goals)]
+            ];
+
+            document.getElementById('compare-bars-container').innerHTML = stats.map(([label, v1, v2, max = 99]) => {
+                const w1 = Math.min(100, Math.round((v1 / max) * 100));
+                const w2 = Math.min(100, Math.round((v2 / max) * 100));
+                return `<div><div class="flex justify-between text-xs font-bold mb-1"><span class="${v1 >= v2 ? 'text-neon-green' : 'text-slate-300'} font-sport text-sm">${v1}</span><span class="text-slate-400 uppercase tracking-wider text-[11px]">${label}</span><span class="${v2 >= v1 ? 'text-neon-blue' : 'text-slate-300'} font-sport text-sm">${v2}</span></div><div class="grid grid-cols-2 gap-1.5 h-2"><div class="bg-pitch-900 rounded-full overflow-hidden flex justify-end"><div class="h-full bg-neon-green rounded-full" style="width:${w1}%"></div></div><div class="bg-pitch-900 rounded-full overflow-hidden"><div class="h-full bg-neon-blue rounded-full" style="width:${w2}%"></div></div></div></div>`;
+            }).join('');
+
+            drawRadarChart(p1, p2);
+        }
+
+        function drawRadarChart(p1, p2) {
+            const canvas = document.getElementById('compare-radar-canvas');
+            if (!canvas) return;
+            const size = 300;
+            canvas.width = size; canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, size, size);
+            const cx = size / 2, cy = size / 2, r = 105;
+            const labels = ['PAC', 'SHO', 'PAS', 'DRI', 'DEF', 'PHY'];
+            const getVals = p => [p.pace, p.shooting, p.passing, p.dribbling, p.defending, p.physicality];
+
+            for (let level = 1; level <= 5; level++) {
+                ctx.beginPath();
+                const lr = (r * level) / 5;
+                labels.forEach((_, i) => {
+                    const angle = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+                    const x = cx + Math.cos(angle) * lr, y = cy + Math.sin(angle) * lr;
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                ctx.closePath(); ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.stroke();
+            }
+
+            ctx.font = 'bold 11px Inter, sans-serif'; ctx.fillStyle = '#cbd5e1'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            labels.forEach((lbl, i) => {
+                const angle = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+                ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r);
+                ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.stroke();
+                ctx.fillText(lbl, cx + Math.cos(angle) * (r + 18), cy + Math.sin(angle) * (r + 18));
+            });
+
+            const drawPoly = (vals, fill, stroke) => {
+                ctx.beginPath();
+                vals.forEach((v, i) => {
+                    const angle = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+                    const dist = (Math.min(99, v) / 99) * r;
+                    const x = cx + Math.cos(angle) * dist, y = cy + Math.sin(angle) * dist;
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke();
+            };
+            drawPoly(getVals(p1), 'rgba(16, 185, 129, 0.25)', '#10b981');
+            drawPoly(getVals(p2), 'rgba(6, 182, 212, 0.25)', '#06b6d4');
+        }
+
+        // =========================================================
+        // 8. ADD PLAYER & CSV/JSON
+        // =========================================================
+        function updateSliderPreview(key) {
+            document.getElementById(`val-${key}`).textContent = document.getElementById(`new-${key}`).value;
+            recalcOvrPreview();
+        }
+
+        function recalcOvrPreview() {
+            const temp = {
+                pos: document.getElementById('new-pos').value,
+                pace: Number(document.getElementById('new-pace').value),
+                shooting: Number(document.getElementById('new-shooting').value),
+                finishing: Number(document.getElementById('new-finishing').value),
+                passing: Number(document.getElementById('new-passing').value),
+                dribbling: Number(document.getElementById('new-dribbling').value),
+                defending: Number(document.getElementById('new-defending').value),
+                physicality: Number(document.getElementById('new-physicality').value)
+            };
+            document.getElementById('new-ovr-preview').textContent = computeOvr(temp);
+        }
+
+        function handleAddPlayer(e) {
+            e.preventDefault();
+            const newId = players.reduce((m, p) => Math.max(m, p.id || 0), 0) + 1;
+            const traitsRaw = document.getElementById('new-traits').value;
+            const p = {
+                id: newId, name: document.getElementById('new-name').value.trim(), category: document.getElementById('new-category').value,
+                club: document.getElementById('new-club').value.trim(), nation: document.getElementById('new-nation').value.trim(),
+                league: document.getElementById('new-league').value, pos: document.getElementById('new-pos').value,
+                age: Number(document.getElementById('new-age').value), foot: document.getElementById('new-foot').value,
+                topSpeed: Number(document.getElementById('new-speed').value), photoUrl: document.getElementById('new-photo').value.trim(),
+                archetype: document.getElementById('new-archetype').value.trim(), pace: Number(document.getElementById('new-pace').value),
+                shooting: Number(document.getElementById('new-shooting').value), finishing: Number(document.getElementById('new-finishing').value),
+                passing: Number(document.getElementById('new-passing').value), dribbling: Number(document.getElementById('new-dribbling').value),
+                defending: Number(document.getElementById('new-defending').value), physicality: Number(document.getElementById('new-physicality').value),
+                goals: Number(document.getElementById('new-goals').value) || 0,
+                traits: traitsRaw ? traitsRaw.split(',').map(t => t.trim()).filter(Boolean) : ['Custom Profile']
+            };
+            p.ovr = computeOvr(p);
+            players.unshift(p);
+            saveDatabase(); updateKPIs(); populateCompareDropdowns(); applyFilters();
+            e.target.reset(); recalcOvrPreview();
+            showToast(`${p.name} added to PitchIQ Pro!`);
+            switchTab('directory');
+        }
+
+        function exportDatabaseJSON() {
+            const blob = new Blob([JSON.stringify(players, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = `pitchiq_pro_${players.length}_players.json`; a.click();
+            URL.revokeObjectURL(url); showToast(`Exported ${players.length} players as JSON.`);
+        }
+
+        function handleCSVImport(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const lines = String(ev.target.result).split(/\r?\n/).filter(Boolean);
+                    if (lines.length < 2) throw new Error("CSV has no data rows.");
+                    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+                    let added = 0;
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = lines[i].split(',').map(c => c.trim());
+                        const get = k => { const idx = headers.indexOf(k); return idx >= 0 ? cols[idx] : ''; };
+                        const name = get('name'); if (!name) continue;
+                        const p = {
+                            id: players.length + 1 + i, name, club: get('club') || 'Free Agent', nation: get('nation') || 'International',
+                            league: get('league') || 'Premier League', pos: get('pos') || 'CM', age: Number(get('age')) || 23,
+                            foot: get('foot') || 'Right', topSpeed: Number(get('topspeed')) || 32.5, pace: Number(get('pace')) || 75,
+                            shooting: Number(get('shooting')) || 72, finishing: Number(get('finishing')) || 72, passing: Number(get('passing')) || 74,
+                            dribbling: Number(get('dribbling')) || 75, defending: Number(get('defending')) || 60, physicality: Number(get('physicality')) || 72,
+                            goals: Number(get('goals')) || 10, category: get('category') || 'Rising / Underrated',
+                            archetype: get('archetype') || 'Imported Prospect', traits: ['Imported'], photoUrl: get('photourl') || ''
+                        };
+                        p.ovr = computeOvr(p); players.unshift(p); added++;
+                    }
+                    saveDatabase(); updateKPIs(); populateCompareDropdowns(); applyFilters();
+                    showToast(`Imported ${added} players from CSV.`);
+                } catch (err) { showToast(`CSV Import failed: ${err.message}`, 'error'); }
+            };
+            reader.readAsText(file); e.target.value = '';
+        }
+
+        // =========================================================
+        // 9. BOOTSTRAP
+        // =========================================================
+        function initApp() {
+            loadDatabase();
+            updateKPIs();
+            applyFilters();
+
+            document.getElementById('search-input').addEventListener('input', applyFilters);
+            document.getElementById('league-select').addEventListener('change', applyFilters);
+            document.getElementById('sort-select').addEventListener('change', applyFilters);
+            document.getElementById('new-pos').addEventListener('change', recalcOvrPreview);
+
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentCategory = btn.dataset.cat;
+                    document.querySelectorAll('.cat-pill').forEach(b => {
+                        b.className = "cat-pill px-3.5 py-1.5 rounded-xl text-xs font-bold tracking-wide bg-pitch-800 text-slate-200 hover:bg-pitch-700 border border-slate-700/70 transition";
+                    });
+                    btn.className = "cat-pill active px-3.5 py-1.5 rounded-xl text-xs font-extrabold tracking-wide bg-neon-green text-pitch-950 transition";
+                    applyFilters();
+                });
+            });
+
+            document.querySelectorAll('.pos-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentPosGroup = btn.dataset.pos;
+                    document.querySelectorAll('.pos-pill').forEach(b => {
+                        b.className = "pos-pill px-3 py-1 rounded-lg text-xs font-bold bg-pitch-800 text-slate-300 hover:bg-pitch-700 transition";
+                    });
+                    btn.className = "pos-pill active px-3 py-1 rounded-lg text-xs font-bold bg-neon-green text-pitch-950 transition";
+                    applyFilters();
+                });
+            });
+
+            document.getElementById('player-modal').addEventListener('click', e => {
+                if (e.target.id === 'player-modal') closePlayerModal();
+            });
+            recalcOvrPreview();
+        }
+
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+        else initApp();
+    </script>
+</body>
+</html>
